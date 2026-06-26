@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Termin buchen</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0F0F13;
+      --surface: #16161C;
+      --surface2: #1E1E27;
+      --border: rgba(255,255,255,0.07);
+      --border-focus: rgba(124,111,224,0.5);
+      --accent: #7C6FE0;
+      --accent-soft: rgba(124,111,224,0.12);
+      --accent-glow: rgba(124,111,224,0.25);
+      --green: #34D399;
+      --green-soft: rgba(52,211,153,0.1);
+      --red: #F87171;
+      --red-soft: rgba(248,113,113,0.1);
+      --text: #F0EFF8;
+      --muted: #6E6D82;
+      --label: #A09FB8;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 20px;
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px rgba(255,255,255,0.03), 0 32px 80px rgba(0,0,0,0.5);
+    }
+
+    /* CARD HEADER */
+    .card-header {
+      padding: 28px 28px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+      position: relative;
+      overflow: hidden;
+    }
+    .card-header::before {
+      content: '';
+      position: absolute;
+      top: -60px; right: -60px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .header-icon {
+      width: 44px; height: 44px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-glow);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 14px;
+    }
+    .header-icon i { font-size: 22px; color: var(--accent); }
+    .card-header h2 {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .card-header p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* TRUST BADGES */
+    .trust-row {
+      display: flex;
+      gap: 16px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .trust-badge {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .trust-badge i { font-size: 12px; color: var(--green); }
+
+    /* FORM BODY */
+    .card-body { padding: 24px 28px 28px; }
+
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: flex; gap: 14px; margin-bottom: 18px; }
+    .form-row .form-group { flex: 1; margin-bottom: 0; }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--label);
+      margin-bottom: 7px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+    label i { font-size: 13px; color: var(--accent); }
+    .required { color: var(--accent); margin-left: 1px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: #1a1a24;
+    }
+
+    /* Date input fix */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.5);
+      cursor: pointer;
+    }
+    input[type="date"] { font-family: 'DM Mono', monospace; font-size: 13px; }
+
+    /* Select arrow */
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '\ea99';
+      font-family: 'tabler-icons';
+      position: absolute;
+      right: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+    select { padding-right: 36px; cursor: pointer; }
+    select option { background: #1E1E27; color: var(--text); }
+
+    textarea { resize: none; line-height: 1.5; }
+
+    /* DIVIDER */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 20px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 10px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* SUBMIT BUTTON */
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--accent-glow);
+      margin-top: 4px;
+    }
+    .submit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px var(--accent-glow);
+    }
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .submit-btn i { font-size: 16px; }
+
+    /* STATUS */
+    .status {
+      margin-top: 14px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.5;
+    }
+    .status.success {
+      display: flex;
+      background: var(--green-soft);
+      border: 1px solid rgba(52,211,153,0.2);
+      color: var(--green);
+    }
+    .status.error {
+      display: flex;
+      background: var(--red-soft);
+      border: 1px solid rgba(248,113,113,0.2);
+      color: var(--red);
+    }
+    .status i { font-size: 16px; flex-shrink: 0; }
+
+    /* FOOTER */
+    .card-footer {
+      padding: 14px 28px;
+      border-top: 1px solid var(--border);
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .card-footer span {
+      font-size: 11px;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+    }
+    .card-footer i { font-size: 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <div class="header-icon"><i class="ti ti-calendar-plus"></i></div>
+    <h2>Termin buchen</h2>
+    <p>Füllen Sie das Formular aus — wir bestätigen Ihren Termin per E-Mail.</p>
+    <div class="trust-row">
+      <div class="trust-badge"><i class="ti ti-check"></i> Kostenlos & unverbindlich</div>
+      <div class="trust-badge"><i class="ti ti-lock"></i> Datenschutz gesichert</div>
+      <div class="trust-badge"><i class="ti ti-clock"></i> Antwort in 24h</div>
+    </div>
+  </div>
+
+  <div class="card-body">
+
+    <div class="form-group">
+      <label><i class="ti ti-user"></i> Ihr Name <span class="required">*</span></label>
+      <input type="text" id="name" placeholder="Max Mustermann" />
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><i class="ti ti-mail"></i> E-Mail <span class="required">*</span></label>
+        <input type="email" id="email" placeholder="max@beispiel.de" />
+      </div>
+      <div class="form-group">
+        <label><i class="ti ti-phone"></i> Telefon</label>
+        <input type="tel" id="phone" placeholder="+49 123 456789" />
+      </div>
+    </div>
+
+    <div class="divider"><span>Wunschtermin</span></div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label><i class="ti ti-calendar"></i> Datum <span class="required">*</span></label>
+        <input type="date" id="date" />
+      </div>
+      <div class="form-group">
+        <label><i class="ti ti-clock"></i> Uhrzeit</label>
+        <div class="select-wrap">
+          <select id="time">
+            <option value="09:00">09:00 Uhr</option>
+            <option value="09:30">09:30 Uhr</option>
+            <option value="10:00" selected>10:00 Uhr</option>
+            <option value="10:30">10:30 Uhr</option>
+            <option value="11:00">11:00 Uhr</option>
+            <option value="11:30">11:30 Uhr</option>
+            <option value="12:00">12:00 Uhr</option>
+            <option value="13:00">13:00 Uhr</option>
+            <option value="13:30">13:30 Uhr</option>
+            <option value="14:00">14:00 Uhr</option>
+            <option value="14:30">14:30 Uhr</option>
+            <option value="15:00">15:00 Uhr</option>
+            <option value="15:30">15:30 Uhr</option>
+            <option value="16:00">16:00 Uhr</option>
+            <option value="16:30">16:30 Uhr</option>
+            <option value="17:00">17:00 Uhr</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label><i class="ti ti-message"></i> Ihr Anliegen <span style="color:var(--muted);font-size:10px;text-transform:none;letter-spacing:0">(optional)</span></label>
+      <textarea id="message" rows="3" placeholder="Was ist Ihr Anliegen? Z.B. Zahnschmerzen, Vorsorge, Beratung..."></textarea>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="submitForm()">
+      <i class="ti ti-calendar-check"></i> Termin anfragen
+    </button>
+
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="card-footer">
+    <i class="ti ti-robot"></i>
+    <span>Automation Demo · Murphy Odion</span>
+  </div>
+</div>
+
+<script>
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('date').min = today;
+  document.getElementById('date').value = today;
+
+  async function submitForm() {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const date = document.getElementById('date').value;
+    const time = document.getElementById('time').value;
+    const message = document.getElementById('message').value.trim();
+    const status = document.getElementById('status');
+    const btn = document.getElementById('submit-btn');
+
+    status.className = 'status';
+    status.style.display = 'none';
+
+    if (!name || !email || !date) {
+      status.className = 'status error';
+      status.innerHTML = '<i class="ti ti-alert-circle"></i> Bitte füllen Sie alle Pflichtfelder aus.';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="ti ti-loader-2"></i> Wird gesendet...';
+
+    const start = `${date}T${time}:00.000Z`;
+    const data = { name, email, phone, message, start, date, time };
+
+    try {
+      await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      status.className = 'status success';
+      status.innerHTML = `<i class="ti ti-circle-check"></i> Termin am ${date} um ${time} Uhr angefragt! Wir bestätigen per E-Mail.`;
+      btn.innerHTML = '<i class="ti ti-check"></i> Anfrage gesendet';
+    } catch(e) {
+      status.className = 'status error';
+      status.innerHTML = '<i class="ti ti-alert-circle"></i> Fehler. Bitte versuchen Sie es erneut.';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="ti ti-calendar-check"></i> Termin anfragen';
+    }
+  }
+</script>
+</body>
+</html>
